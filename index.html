@@ -297,12 +297,18 @@ header{border-top-color:#e0e9f4;background:linear-gradient(180deg,#38495b 0%,#18
 .mode i,.btn{border-top-color:#e0eaf4}
 @media(max-width:680px){.mark{width:49px;height:49px;font-size:25px;border-width:1.5px}.brand .dedication{font-size:10px}}
 @media(max-width:400px){.state{margin-left:58px}.brand h1{font-size:25px}}
+
+/* Approved chrome IĆ brand artwork. Transparent, without a duplicate ring. */
+.brand .mark{width:78px;height:78px;flex:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-shadow:none}
+.brand .mark img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #0009)}
+@media(max-width:680px){.brand .mark{width:54px;height:54px}}
+@media(max-width:400px){.state{margin-left:63px}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="brand"><div class="mark" role="img" aria-label="IĆ monogram"><span>IĆ</span></div><div><h1>I/Cbox</h1><p class="dedication">Built especially for Igor Ćwiek</p><p>Adaptive / v0.6.0</p></div></div>
+<div class="brand"><div class="mark"><img src="assets/icbox-logo.webp" alt="IĆ chrome emblem" width="384" height="384"></div><div><h1>I/Cbox</h1><p class="dedication">Built especially for Igor Ćwiek</p><p>Adaptive / v0.6.1</p></div></div>
 <div class="state" id="appState" data-state="idle"><span class="dot"></span><span id="stateLabel">Offline</span></div>
 </header>
 <section class="mode-section" aria-label="Instrument">
