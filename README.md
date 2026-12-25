@@ -1,0 +1,90 @@
+# I/Cbox — ICEBOX
+
+**Built especially for Igor Ćwiek.**
+
+Independent cold-blue edition of the original Rockin’ Bunny Studio, with a circular IĆ monogram and separate settings storage. The audio engine and feature set are identical to the v0.6.0 source.
+
+An original, browser-based real-time guitar and bass audio studio for iPad, built for the Behringer UMC22 and other audio interfaces.
+
+## v0.6.0 — OPERATION 006: ADAPTIVE DRUMMER
+
+Teach a rhythm separately for Intro, Verse, Chorus, Bridge or Outro. Connect audio, select the section and press Teach. Play distinct notes or muted strums for a few bars, then press Finish teaching (15-second automatic limit). A dry selected-input tap detects note attacks using fast/slow envelope thresholds and refractory timing, estimates a tempo on a sixteenth-note grid, and quantises attacks into an original kick pattern. If a loop already locks the tempo, the inferred pattern follows that tempo instead. Start drums to audition; Forget clears the selected section's learned kick pattern.
+
+The learning engine is experimental: input strength, playing articulation and tempo ambiguity can affect results. It does not recognise chords or reconstruct the played melody, and does not generate bass accompaniment. Learned patterns are session-only. The drum/loop playback path cannot feed into the learning input or the loop record input. All processing is local.
+
+## v0.5.0 — OPERATION 005: ICEBOX DRUMMER
+
+Original 4/4 drum accompaniment with a procedural synthesised kit (kick, snare, hi-hat, open hat, tom and crash), five original genre-style groove generators, intro/verse/chorus/bridge/outro sections, bar-boundary section changes, automatic and requested fills, tempo and tap tempo, intensity and independent drum level.
+
+The drum generator runs on the looper AudioWorklet's sample clock, outside the live instrument processing chain. With sync on, start drums first and record an empty track: it waits for the next bar and captures exactly the selected 1, 2, 4 or 8 bars. Additional tracks record one shared loop cycle. With an existing loop, the BPM is derived from its length and chosen bar count; loop pause also pauses synchronised drums. Turn sync off for independent operation. Drum playback never enters the loop record input.
+
+This is the initial manual band-companion mode. Instrument rhythm learning was added in v0.6.0; automatic chord/bass accompaniment remains a future addition. Drum timbres and groove quality are first-generation and need real iPad listening tests.
+
+## v0.4.0 — OPERATION 004: LOOP STATION
+
+Six synchronised mono audio loop tracks, recorded from the processed live instrument after pedals and amplifier, before the master volume. The playback mixer is entirely separate from the record input, so layers do not re-record one another. The first track records a loop between 0.25 and 60 seconds; subsequent empty tracks arm and start at the next loop boundary, recording exactly one full cycle. Every track has its own level, mute and clear controls; the station has play/pause, restart and clear-all. All playback is subject to the master monitor mute and peak guard.
+
+Loops exist only in the current connected audio session; disconnecting or refreshing clears them. There is no file export or persistent audio storage in this version. All looping takes place locally in an AudioWorklet and the live signal path does not go through the looper. If the worklet is unsupported or fails, the live amp/pedal path remains available. The shared clock and routing tests pass in Node; live timing and performance need a real iPad field test.
+
+## v0.3.0 — OPERATION 003: STOMPBOX
+
+Seven independently switchable pedals, with separate saved guitar and bass settings:
+- Compressor: threshold and ratio.
+- Octaver: octave mix and −2 octave blend; original monophonic divider using an AudioWorklet, after low-pass fundamental filtering. Play clean single notes; polyphonic tracking is not supported. If the browser does not support the worklet, the pedal is unavailable and the dry signal remains intact.
+- Overdrive and Distortion: drive and tone.
+- Chorus: rate, depth and mix.
+- Delay: time, feedback and mix.
+- Reverb: decay and mix, using a lightweight parallel feedback room.
+
+Signal order: input trim → compressor → octaver → overdrive → distortion → amp/cabinet → chorus → delay → reverb → peak guard → master.
+
+Pedals start bypassed for each instrument. Dry paths avoid effect delay lines; enabling the compressor may add lookahead latency, and the octave divider may require one or more periods to lock onto a note. Performance mode also disables oversampling on the drive pedals. Studio mode restores 2× oversampling. Audio is still entirely local.
+
+Run `node test-smoke.cjs` to check the mocked graph and the octave divider against a fixed synthetic test signal. Field-test all effects in Safari; the tests do not establish hardware latency, subjective tone quality, or live tracking.
+
+## v0.2.1 — Performance / Studio
+
+Performance is the default processing quality and runs the amp waveshaper without oversampling. Studio restores the v0.2.0 2× oversampling to reduce distortion aliasing. Both retain identical amp, tone and cabinet settings. Switching quality mutes monitoring; re-enable it to compare. Preference is saved locally. This may reduce the amp-specific processing delay, but neither option changes Safari/iPad's audio input and output buffers. Actual listening tests are needed to judge latency and sound quality.
+
+## v0.2.0 — OPERATION 002: VALVE
+
+Six original real-time amplifier models:
+
+| Electric guitar | Bass guitar |
+| --- | --- |
+| Field Clean | Deep Clean |
+| Iron Crunch | Valve Growl |
+| Blackout | Iron Bass |
+
+Each instrument remembers its selected model, drive, three-band tone controls, cabinet voicing and amp bypass state independently of the hardware input settings. Select a model, enable monitoring at a low headphone level and adjust drive and bass/mid/treble. Model changes mute monitoring; re-enable it to audition. The default bypass preserves the First Signal clean monitoring path. Bass amps include a parallel clean low-frequency path.
+
+The models use Web Audio filters, gain staging, asymmetric static saturation and a safety peak guard. Cabinet choices are approximate filter voicings (not measured IRs or physically accurate simulations). Amp algorithms are independent original designs, not reproductions of commercial amplifier circuits.
+
+Run the dependency-free mocked logic tests with `node test-smoke.cjs`. Real iPad audio sound quality, latency and responsiveness must be field-tested.
+
+## v0.1.1 — Visual identity
+
+Cold blue, piano black, chrome, typewriter typography and a circular IĆ monogram.
+
+## v0.1.0 — OPERATION 001: FIRST SIGNAL
+
+The initial field-test build introduced a clean mono monitoring path. Electric Guitar and Bass Guitar have independent saved input-channel, trim and master-volume settings. Everything runs locally in the browser; it does not record, transmit or store audio.
+
+### Field test (iPad / UMC22)
+
+1. Connect the UMC22 to the iPad via an appropriate USB adapter/cable, using powered USB if the interface needs it.
+2. Connect your guitar or bass to the instrument input and headphones to the interface. Start with low headphone volume.
+3. Open the published HTTPS GitHub Pages site in Safari. Press **Connect audio** and grant microphone access.
+4. Select the interface if it appears in the device list. If the selection needs changing, disconnect first and reconnect after selecting it.
+5. Pluck a string and verify the input level meter responds. Use Auto first; if it is silent, try channel 2 (the instrument input) when stereo capture is available. If Safari reports mono, the browser may not expose both hardware channels.
+6. Disable direct monitor on the interface for the software monitoring test. Enable monitoring in the app, then raise volume slowly until audible.
+7. Test both Guitar and Bass. Changing mode or input channel always mutes monitoring; manually enable it again. Each mode remembers its own settings.
+8. Check for delay, noise, distortion, dropouts, unplug/reconnect behaviour and background/resume behaviour. Keep the interface gain below clipping.
+
+The site reports sample rate, captured channel count and available browser latency estimates. It cannot guarantee the iPad's USB routing, force low-latency OS I/O, or measure true round-trip latency. A headset or hardware interface is the safest way to avoid acoustic feedback. The digital peak guard is not a guarantee of safe listening volume.
+
+### Development
+
+The initial app is dependency-free: HTML, CSS and Web Audio API. Host the repository root over HTTPS (GitHub Pages), or use localhost for development.
+
+Future iterations: more sophisticated amp modelling, expanded pedalboard and routing, measured/user-supplied cabinet impulse responses, tuner, presets, metronome, loop export and recording.
